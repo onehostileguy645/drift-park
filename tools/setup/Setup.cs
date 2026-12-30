@@ -207,12 +207,16 @@ static class Setup
         if (!light && new DriveInfo(Path.GetPathRoot(Dir)).AvailableFreeSpace < Room) throw new Trouble("На диске " + Path.GetPathRoot(Dir) + " мало места: нужно 700 МБ.");
         Directory.CreateDirectory(temp);
 
-        long all = r.Size + (light ? 0 : r.RuntimeSize), before = 0; var clock = Stopwatch.StartNew(); long first = -1;
+        long all = r.Size + (light ? 0 : r.RuntimeSize), before = 0; var clock = Stopwatch.StartNew(); long first = -1; int shown = -1;
         Action<long> got = delegate (long n)
         {
             long sum = before + n; if (first < 0) first = sum;
             double sec = clock.Elapsed.TotalSeconds, speed = sec > 4 ? (sum - first) / sec : 0; string left = "";
-            if (speed > 0) { double min = (all - sum) / speed / 60; left = min < 1 ? ", осталось меньше минуты" : ", осталось около " + Math.Ceiling(min) + " мин"; }
+            if (speed > 0)
+            {
+                double min = (all - sum) / speed / 60; if (shown < 0 || Math.Abs(min - shown) > 0.6) shown = (int)Math.Round(min);      // с запасом: на границе двух минут подпись не должна мигать
+                left = shown < 1 ? ", осталось меньше минуты" : ", осталось около " + shown + " мин";
+            }
             say("Скачиваю: " + sum / 1000000 + " из " + Math.Max(1, all / 1000000) + " МБ" + left, (light ? 0.9 : 0.75) * sum / all);
         };
         Load(At(r.File, r.Version), pack, r.Size, r.Sha, got, stop); before = r.Size;
