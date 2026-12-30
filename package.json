@@ -1,0 +1,23 @@
+{
+  "name": "drift-park",
+  "productName": "Drift Park",
+  "version": "4.0.0",
+  "description": "Drift Park",
+  "main": "main.js",
+  "repository": "github:onehostileguy645/drift-park",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "serve": "node serve.js",
+    "build": "node build.mjs",
+    "release": "node build.mjs release"
+  },
+  "dependencies": {
+    "cannon-es": "^0.20.0",
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "electron": "^45.8.2"
+  }
+}

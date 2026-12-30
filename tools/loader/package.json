@@ -1,0 +1,7 @@
+{
+  "name": "drift-park",
+  "productName": "Drift Park",
+  "version": "0.0.0",
+  "main": "start.js",
+  "private": true
+}

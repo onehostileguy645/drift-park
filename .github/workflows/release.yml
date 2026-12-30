@@ -1,0 +1,40 @@
+# Выпуск новой версии. Как только в main приходит код, где версия в package.json больше прежней, GitHub собирает игру и выкладывает релиз.
+# Игры у людей видят его сами. Версия та же, что уже выпущена, — делать нечего. Как выпускать — в tools/README.md
+name: Выпуск
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: release
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ELECTRON_SKIP_BINARY_DOWNLOAD: 1          # Electron для сборки качает упаковщик, второй раз он не нужен
+    steps:
+      - uses: actions/checkout@v7
+      - name: Новая ли версия
+        id: look
+        run: |
+          v=$(node -p "require('./package.json').version")
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          if gh release view "v$v" > /dev/null 2>&1; then echo "Версия $v уже выпущена."; else echo "new=yes" >> "$GITHUB_OUTPUT"; echo "Выпускаю версию $v."; fi
+      - uses: actions/setup-node@v7
+        if: steps.look.outputs.new
+        with:
+          node-version: 24
+      - name: Сборка
+        if: steps.look.outputs.new
+        run: npm ci && npm run release
+      - name: Релиз                             # пока файлы загружаются, релиз остаётся черновиком: половину его никто не увидит
+        if: steps.look.outputs.new
+        run: gh release create "v$VERSION" release/drift-park* --target "$GITHUB_SHA" --title "Drift Park $VERSION" --notes-file release/notes.md
